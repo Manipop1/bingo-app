@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>ቢንጎ ጨዋታ | Bingo Hall</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Ethiopic:wght@400;600;700;900&family=Space+Mono:wght@400;700&display=swap');
+
+  :root{
+    --bg: #0b1330;
+    --bg2: #0e1a42;
+    --panel: #121b45;
+    --panel-line: rgba(255,255,255,0.08);
+    --gold: #f4c430;
+    --pink: #ff3b7f;
+    --teal: #22e0c9;
+    --violet: #8b6bff;
+    --ink: #eef0ff;
+    --ink-dim: #9aa3d1;
+    --b: #ff3b7f;
+    --i: #f4c430;
+    --n: #22e0c9;
+    --g: #8b6bff;
+    --o: #ff7a3d;
+  }
+
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse 800px 500px at 15% -10%, rgba(139,107,255,0.25), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 110% 10%, rgba(255,59,127,0.18), transparent 60%),
+      var(--bg);
+    color: var(--ink);
+    font-family: 'Noto Sans Ethiopic', 'Fredoka', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .amh{font-family:'Noto Sans Ethiopic', sans-serif;}
+  .display{font-family:'Fredoka', 'Noto Sans Ethiopic', sans-serif; font-weight:700;}
+  .mono{font-family:'Space Mono', monospace;}
+
+  /* Top bar */
+  header{
+    padding: 18px 20px 14px;
+    display:flex; align-items:center; justify-content:space-between;
+    border-bottom: 1px solid var(--panel-line);
+    position: sticky; top:0; z-index: 50;
+    background: rgba(11,19,48,0.85);
+    backdrop-filter: blur(10px);
+  }
+  .brand{display:flex; align-items:center; gap:10px;}
+  .brand .ball{
+    width:34px; height:34px; border-radius:50%;
+    background: conic-gradient(from 220deg, var(--b), var(--i), var(--n), var(--g), var(--o), var(--b));
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fredoka'; font-weight:700; color:#0b1330; font-size:14px;
+    box-shadow: 0 0 0 3px rgba(255,255,255,0.06), 0 4px 14px rgba(255,59,127,0.35);
+  }
+  .brand-name{font-family:'Fredoka'; font-weight:700; font-size:19px; letter-spacing:0.3px;}
+  .brand-name .sub{display:block; font-family:'Noto Sans Ethiopic'; font-weight:400; font-size:11px; color:var(--ink-dim); margin-top:1px;}
+
+  nav{display:flex; gap:8px; align-items:center;}
+  .navbtn{
+    background: transparent; border:1px solid var(--panel-line); color: var(--ink-dim);
+    padding: 9px 14px; border-radius: 999px; font-size:13px; cursor:pointer;
+    font-family:'Noto Sans Ethiopic'; transition: all .15s ease;
+  }
+  .navbtn.active{ background: var(--panel); color: var(--ink); border-color: rgba(255,255,255,0.18);}
+  .navbtn:hover{ color: var(--ink); }
+  .navbtn.acct{ display:flex; align-items:center; gap:6px; border-color: rgba(244,196,48,0.3); }
+  .navbtn.acct.logged-in{ color: var(--gold); }
+
+  /* ============ AUTH VIEW ============ */
+  .auth-wrap{ max-width: 420px; margin: 30px auto 0; }
+  .auth-card{
+    background: linear-gradient(180deg, var(--panel), var(--bg2));
+    border:1px solid var(--panel-line); border-radius:22px; padding:28px 24px;
+  }
+  .auth-head{ text-align:center; margin-bottom:22px; }
+  .auth-head .ball-lg{
+    width:56px; height:56px; border-radius:50%; margin:0 auto 12px;
+    background: conic-gradient(from 220deg, var(--b), var(--i), var(--n), var(--g), var(--o), var(--b));
+    box-shadow: 0 0 0 4px rgba(255,255,255,0.06), 0 6px 18px rgba(255,59,127,0.3);
+  }
+  .auth-head h2{ font-family:'Fredoka'; font-size:20px; margin:0 0 4px; }
+  .auth-head p{ font-size:13px; color:var(--ink-dim); margin:0; }
+  .auth-tabs{ display:flex; gap:8px; margin-bottom:20px; background: rgba(255,255,255,0.03); padding:4px; border-radius:12px; }
+  .auth-tab{
+[7/18/2026 2:09 AM] Pop trade Support: flex:1; background:transparent; border:none; color:var(--ink-dim); padding:10px; border-radius:9px;
+    font-family:'Noto Sans Ethiopic'; font-weight:600; font-size:13px; cursor:pointer; transition: all .15s ease;
+  }
+  .auth-tab.active{ background: var(--panel); color:var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,0.25); }
+  .auth-field{ margin-bottom:14px; }
+  .auth-field label{ display:block; font-size:12px; color:var(--ink-dim); margin-bottom:6px; }
+  .auth-field input{
+    width:100%; background: rgba(255,255,255,0.04); border:1px solid var(--panel-line);
+    color:var(--ink); padding:13px 14px; border-radius:10px; font-family:'Space Mono'; font-size:14px;
+  }
+  .auth-field input::placeholder{ color: var(--ink-dim); font-family:'Noto Sans Ethiopic'; font-size:13px;}
+  .auth-field input:focus{ outline:none; border-color: var(--violet); }
+  .quick-amounts{ display:flex; flex-wrap: nowrap; gap:8px; margin-bottom:10px; overflow-x:auto; }
+  .qa-btn{
+    flex:1 1 0; min-width:0; background: rgba(255,255,255,0.04); border:1px solid var(--panel-line);
+    color:var(--ink); padding:11px 6px; border-radius:10px; font-family:'Space Mono'; font-size:13px;
+    font-weight:700; cursor:pointer; transition: all .15s ease; white-space:nowrap;
+  }
+  .qa-btn:hover{ border-color: rgba(255,255,255,0.25); }
+  .qa-btn.active{ background: var(--teal); color:#062a26; border-color: var(--teal); }
+  .auth-error{
+    background: rgba(255,59,127,0.1); border:1px solid rgba(255,59,127,0.3); color:#ff9fbe;
+    padding:10px 12px; border-radius:10px; font-size:12.5px; margin-bottom:14px; display:none;
+  }
+  .auth-error.show{ display:block; }
+  .auth-submit{ width:100%; margin-top:4px; }
+  .auth-switch{ text-align:center; margin-top:16px; font-size:12.5px; color:var(--ink-dim); }
+  .auth-switch button{ background:none; border:none; color:var(--teal); font-family:'Noto Sans Ethiopic'; font-size:12.5px; cursor:pointer; text-decoration:underline; }
+  .auth-user-badge{
+    background: rgba(255,255,255,0.03); border:1px solid var(--panel-line); border-radius:14px;
+    padding:16px; display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;
+  }
+  .auth-user-badge .who{ font-size:13px; }
+  .auth-user-badge .who .phone{ font-family:'Space Mono'; color:var(--gold); font-weight:700; display:block; margin-top:2px; }
+  .btn-logout{ background: transparent; color:#ff6f9c; border:1px solid rgba(255,59,127,0.3); padding:9px 16px; border-radius:10px; font-family:'Noto Sans Ethiopic'; font-size:12.5px; cursor:pointer; }
+
+  /* ============ WALLET / DEPOSIT ============ */
+  .wallet-card{
+    background: linear-gradient(135deg, rgba(244,196,48,0.12), rgba(139,107,255,0.08));
+    border:1px solid rgba(244,196,48,0.25); border-radius:18px; padding:20px; margin-bottom:18px;
+    display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  }
+  .wallet-card .lbl{ font-size:12px; color:var(--ink-dim); margin-bottom:4px; }
+  .wallet-card .amt{ font-family:'Space Mono'; font-weight:700; font-size:28px; color:var(--gold); }
+  .wallet-card .amt .etb{ font-size:14px; color:var(--ink-dim); margin-left:4px; }
+  .btn-deposit{ background: linear-gradient(135deg, var(--teal), #1bb8a3); color:#062a26; font-weight:700; border:none; padding:12px 20px; border-radius:12px; cursor:pointer; font-family:'Noto Sans Ethiopic'; font-size:13.5px; }
+
+  .pay-methods{ display:grid; grid-template-columns: repeat(2,1fr); gap:10px; margin: 16px 0; }
+  @media (max-width:520px){ .pay-methods{ grid-template-columns: 1fr; } }
+  .pay-method{
+    background: rgba(255,255,255,0.03); border:1px solid var(--panel-line); border-radius:12px; padding:12px 14px;
+    display:flex; flex-direction:column; gap:2px;
+  }
+  .pay-method .pm-name{ font-size:12px; color:var(--ink-dim); }
+[7/18/2026 2:09 AM] Pop trade Support: .pay-method .pm-num{ font-family:'Space Mono'; font-weight:700; font-size:14.5px; color:var(--ink); display:flex; align-items:center; justify-content:space-between; gap:8px;}
+  .pm-copy{ background: rgba(255,255,255,0.06); border:none; color:var(--teal); border-radius:7px; padding:4px 8px; font-size:11px; cursor:pointer; font-family:'Noto Sans Ethiopic'; }
+
+  .file-drop{
+    border:2px dashed var(--panel-line); border-radius:12px; padding:18px; text-align:center;
+    cursor:pointer; transition: all .15s ease; background: rgba(255,255,255,0.02);
+  }
+  .file-drop:hover{ border-color: var(--violet); }
+  .file-drop.has-file{ border-color: var(--teal); border-style:solid; }
+  .file-drop input{ display:none; }
+  .file-drop .fd-icon{ font-size:26px; margin-bottom:6px; }
+  .file-drop .fd-text{ font-size:12.5px; color:var(--ink-dim); }
+  .file-preview{ max-width:100%; max-height:160px; border-radius:10px; margin-top:10px; display:none; }
+  .file-preview.show{ display:inline-block; }
+
+  .req-list{ display:flex; flex-direction:column; gap:10px; margin-top:14px; }
+  .req-item{
+    background: var(--panel); border:1px solid var(--panel-line); border-radius:14px; padding:14px 16px;
+    display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  }
+  .req-item .req-info{ font-size:12.5px; }
+  .req-item .req-info b{ color:var(--gold); font-family:'Space Mono'; font-size:15px; }
+  .req-item .req-meta{ color:var(--ink-dim); font-size:11.5px; margin-top:3px; }
+  .req-status{ font-size:11px; padding:4px 10px; border-radius:999px; font-weight:700; }
+  .req-status.pending{ background: rgba(244,196,48,0.15); color:var(--gold); }
+  .req-status.approved{ background: rgba(34,224,201,0.15); color:var(--teal); }
+  .req-status.rejected{ background: rgba(255,59,127,0.15); color:#ff6f9c; }
+  .req-actions{ display:flex; gap:8px; }
+  .req-actions button{ border:none; border-radius:9px; padding:7px 12px; font-size:11.5px; cursor:pointer; font-family:'Noto Sans Ethiopic'; font-weight:600; }
+  .btn-approve{ background: var(--teal); color:#062a26; }
+  .btn-reject{ background: rgba(255,59,127,0.15); color:#ff6f9c; }
+  .req-ss-link{ color:var(--teal); font-size:11.5px; text-decoration:underline; cursor:pointer; }
+
+  .admin-fab{
+    position:fixed; bottom:20px; right:16px; width:0; height:0; opacity:0; z-index:60;
+  }
+  .admin-fab.show{ width:44px; height:44px; opacity:1; }
+  .admin-fab button{
+    width:44px; height:44px; border-radius:50%; background: var(--panel); border:1px solid var(--panel-line);
+    color:var(--ink-dim); font-size:16px; cursor:pointer;
+  }
+
+  /* ============ COUNTDOWN ============ */
+  .countdown-wrap{
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    background: rgba(139,107,255,0.1); border:1px solid rgba(139,107,255,0.3);
+    border-radius:14px; padding:10px 16px; margin-bottom:14px;
+  }
+  .countdown-wrap .cd-label{ font-size:12.5px; color:var(--ink-dim); }
+  .countdown-wrap .cd-num{ font-family:'Space Mono'; font-weight:700; font-size:20px; color:var(--violet); }
+  .countdown-wrap.urgent .cd-num{ color:#ff6f9c; }
+
+  /* ============ CARD CLAIM STATES ============ */
+  .bcard.taken{ opacity:0.55; position:relative; }
+  .bcard.taken::after{
+    content:'ተይዟል 🔒'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    background: rgba(10,10,20,0.55); border-radius:16px; font-family:'Fredoka'; font-size:15px; color:#fff;
+  }
+  .bcard.mine{ border-color: var(--teal); box-shadow: 0 0 0 2px rgba(34,224,201,0.25); }
+  .bcard.mine .bcard-id::after{ content:' · የእርስዎ'; color:var(--teal); font-size:11px; }
+  .claim-price-badge{
+    position:absolute; top:8px; right:8px; background: rgba(244,196,48,0.15); color:var(--gold);
+    font-size:10.5px; padding:3px 8px; border-radius:999px; font-family:'Space Mono'; font-weight:700;
+  }
+
+  .need-funds-modal .msg{ font-size:14px; color:var(--ink-dim); text-align:center; margin: 10px 0 18px; line-height:1.6; }
+[7/18/2026 2:09 AM] Pop trade Support: /* ============ SUPPORT MESSAGES ============ */
+  .support-item{
+    background: var(--panel); border:1px solid var(--panel-line); border-radius:14px; padding:14px 16px;
+    display:flex; flex-direction:column; gap:8px;
+  }
+  .support-item .sup-msg{ font-size:13px; line-height:1.5; }
+  .support-item .sup-meta{ color:var(--ink-dim); font-size:11px; }
+  .support-item .sup-reply{
+    background: rgba(34,224,201,0.08); border:1px solid rgba(34,224,201,0.2); border-radius:10px;
+    padding:10px 12px; font-size:12.5px; margin-top:4px;
+  }
+  .support-item .sup-reply .lbl{ color:var(--teal); font-weight:700; font-size:11px; margin-bottom:3px; }
+  .support-reply-form{ display:flex; gap:8px; margin-top:6px; }
+  .support-reply-form input{
+    flex:1; background: rgba(255,255,255,0.04); border:1px solid var(--panel-line); color:var(--ink);
+    padding:9px 12px; border-radius:9px; font-family:'Noto Sans Ethiopic'; font-size:12.5px;
+  }
+  .support-reply-form button{
+    background: var(--teal); color:#062a26; border:none; border-radius:9px; padding:9px 14px;
+    font-size:12px; font-weight:700; cursor:pointer; font-family:'Noto Sans Ethiopic'; white-space:nowrap;
+  }
+
+  main{ max-width: 1180px; margin: 0 auto; padding: 22px 16px 80px; }
+  .view{ display:none; }
+  .view.active{ display:block; animation: fadeIn .35s ease; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  /* ============ CALLER VIEW ============ */
+  .stage{
+    display:grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 20px;
+    margin-bottom: 22px;
+  }
+  @media (max-width: 860px){ .stage{ grid-template-columns: 1fr; } }
+
+  .caller-panel{
+    background: linear-gradient(180deg, var(--panel), var(--bg2));
+    border: 1px solid var(--panel-line);
+    border-radius: 22px;
+    padding: 26px;
+    position: relative;
+    overflow:hidden;
+  }
+  .caller-panel::before{
+    content:"";
+    position:absolute; inset:0;
+    background: radial-gradient(circle at 50% 0%, rgba(244,196,48,0.08), transparent 55%);
+    pointer-events:none;
+  }
+  .stage-label{ font-size:12px; letter-spacing:2px; color: var(--ink-dim); text-transform:uppercase; margin-bottom: 6px;}
+  .current-ball-wrap{ display:flex; align-items:center; justify-content:center; padding: 18px 0 8px; min-height: 190px;}
+  .current-ball{
+    width: 168px; height:168px; border-radius:50%;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4), inset 0 -10px 24px rgba(0,0,0,0.15), inset 0 8px 18px rgba(255,255,255,0.25);
+    position:relative;
+  }
+  .current-ball .letter{ font-family:'Fredoka'; font-weight:700; font-size:26px; color: rgba(11,19,48,0.55); letter-spacing:1px;}
+  .current-ball .num{ font-family:'Fredoka'; font-weight:700; font-size:58px; color:#0b1330; line-height:1;}
+  .current-ball.empty{ background: var(--panel); border: 2px dashed rgba(255,255,255,0.15); box-shadow:none;}
+  .current-ball.empty .num{ font-size:20px; color: var(--ink-dim); font-family:'Noto Sans Ethiopic'; font-weight:400; padding:0 20px; text-align:center;}
+
+  .b-B{ background: linear-gradient(160deg, #ff6f9c, var(--b)); }
+  .b-I{ background: linear-gradient(160deg, #ffe089, var(--i)); }
+  .b-N{ background: linear-gradient(160deg, #7cf3e2, var(--n)); }
+  .b-G{ background: linear-gradient(160deg, #b6a3ff, var(--g)); }
+  .b-O{ background: linear-gradient(160deg, #ffb083, var(--o)); }
+
+  .call-history{
+    display:flex; gap:8px; overflow-x:auto; padding: 14px 2px 4px; margin-top: 10px;
+    scrollbar-width: thin;
+  }
+  .hist-ball{
+    flex: 0 0 auto; width:40px; height:40px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Space Mono'; font-weight:700; font-size:13px; color:#0b1330;
+    opacity:0.9;
+  }
+[7/18/2026 2:09 AM] Pop trade Support: .controls{ display:flex; gap:10px; margin-top:18px; flex-wrap:wrap; }
+  .btn{
+    border:none; border-radius: 14px; padding: 14px 20px; font-size:15px; cursor:pointer;
+    font-family:'Noto Sans Ethiopic'; font-weight:600; transition: transform .1s ease, filter .15s ease;
+    display:flex; align-items:center; gap:8px; justify-content:center;
+  }
+  .btn:active{ transform: scale(0.97); }
+  .btn-primary{ background: linear-gradient(135deg, var(--pink), var(--violet)); color:white; flex:1; box-shadow: 0 6px 20px rgba(255,59,127,0.3);}
+  .btn-primary:disabled{ background: var(--panel-line); color:var(--ink-dim); box-shadow:none; cursor:not-allowed;}
+  .btn-secondary{ background: var(--panel); color: var(--ink); border:1px solid var(--panel-line); }
+  .btn-danger{ background: transparent; color: #ff6f9c; border:1px solid rgba(255,59,127,0.3); }
+  .btn-auto.active{ background: linear-gradient(135deg, var(--teal), #1bb8a3); color:#062a26; box-shadow:0 6px 20px rgba(34,224,201,0.25); }
+
+  .stat-row{ display:flex; gap:10px; margin-top:16px; }
+  .stat-chip{
+    flex:1; background: rgba(255,255,255,0.03); border:1px solid var(--panel-line);
+    border-radius:12px; padding:10px 12px; text-align:center;
+  }
+  .stat-chip .n{ font-family:'Space Mono'; font-weight:700; font-size:20px; }
+  .stat-chip .l{ font-size:11px; color:var(--ink-dim); margin-top:2px; }
+
+  /* Board of all 75 numbers */
+  .board-panel{
+    background: var(--panel); border:1px solid var(--panel-line); border-radius:22px; padding:20px;
+  }
+  .board-grid{ display:grid; grid-template-columns: 30px repeat(15, 1fr); gap:5px; margin-top:12px;}
+  .board-letter{
+    display:flex; align-items:center; justify-content:center; font-family:'Fredoka'; font-weight:700; font-size:13px;
+  }
+  .board-cell{
+    aspect-ratio:1; border-radius:8px; display:flex; align-items:center; justify-content:center;
+    font-family:'Space Mono'; font-size:10.5px; font-weight:700; background: rgba(255,255,255,0.03);
+    color: var(--ink-dim); border: 1px solid rgba(255,255,255,0.05);
+    transition: all .2s ease;
+  }
+  .board-cell.hit{ color:#0b1330; font-weight:700; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+  @media (max-width: 700px){
+    .board-grid{ grid-template-columns: 22px repeat(15, 1fr); gap:3px;}
+    .board-cell{ font-size:8.5px; }
+  }
+
+  /* ============ CARDS VIEW ============ */
+  .cards-toolbar{
+    display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:18px;
+    background: var(--panel); border:1px solid var(--panel-line); padding:14px 16px; border-radius:16px;
+  }
+  .search-input{
+    flex:1; min-width:140px; background: rgba(255,255,255,0.04); border:1px solid var(--panel-line);
+    color:var(--ink); padding:11px 14px; border-radius:10px; font-family:'Space Mono'; font-size:14px;
+  }
+  .search-input::placeholder{ color: var(--ink-dim); }
+
+  .cards-grid{
+    display:grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap:16px;
+  }
+  .bcard{
+    background: var(--panel); border:1px solid var(--panel-line); border-radius:16px; padding:14px;
+    cursor:pointer; transition: transform .15s ease, border-color .15s ease;
+  }
+  .bcard:hover{ transform: translateY(-2px); border-color: rgba(255,255,255,0.2);}
+  .bcard-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
+  .bcard-id{ font-family:'Space Mono'; font-weight:700; color:var(--gold); font-size:14px;}
+  .bcard-win{ font-size:10px; background: linear-gradient(135deg,var(--pink),var(--violet)); padding:3px 9px; border-radius:999px; font-weight:700; display:none;}
+  .bcard-win.show{ display:inline-block; }
+
+  .bgrid{ display:grid; grid-template-columns: repeat(5, 1fr); gap:4px; }
+  .bgrid .hdr{ font-family:'Fredoka'; font-weight:700; text-align:center; font-size:15px; padding:4px 0; }
+[7/18/2026 2:09 AM] Pop trade Support: .bgrid .cell{
+    aspect-ratio:1; display:flex; align-items:center; justify-content:center; border-radius:6px;
+    font-family:'Space Mono'; font-size:12px; font-weight:700; background: rgba(255,255,255,0.04);
+    color: var(--ink); border:1px solid rgba(255,255,255,0.06); user-select:none;
+  }
+  .bgrid .cell.free{ background: linear-gradient(135deg, var(--gold), #d4a017); color:#0b1330; font-size:10px; font-family:'Noto Sans Ethiopic';}
+  .bgrid .cell.marked{ background: linear-gradient(135deg, var(--pink), var(--violet)); color:white; }
+  .bgrid .cell.called{ box-shadow: inset 0 0 0 2px var(--teal); }
+
+  .hdr-B{color:var(--b);} .hdr-I{color:var(--i);} .hdr-N{color:var(--n);} .hdr-G{color:var(--g);} .hdr-O{color:var(--o);}
+
+  /* Modal */
+  .modal-overlay{
+    position:fixed; inset:0; background: rgba(6,10,26,0.75); backdrop-filter: blur(4px);
+    display:none; align-items:center; justify-content:center; z-index:100; padding:20px;
+  }
+  .modal-overlay.show{ display:flex; }
+  .modal{
+    background: var(--panel); border:1px solid var(--panel-line); border-radius:20px; padding:22px;
+    max-width: 360px; width:100%; max-height:90vh; overflow-y:auto;
+  }
+  .modal-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;}
+  .modal-title{ font-family:'Fredoka'; font-weight:700; font-size:18px; }
+  .close-x{ background:none; border:none; color:var(--ink-dim); font-size:22px; cursor:pointer; line-height:1;}
+  .modal .bgrid .cell{ font-size:16px; }
+  .modal .bgrid .hdr{ font-size:19px; }
+
+  .empty-state{ text-align:center; padding: 50px 20px; color: var(--ink-dim); }
+  .empty-state .big{ font-size:40px; margin-bottom:10px;}
+
+  footer{ text-align:center; padding: 24px; color: var(--ink-dim); font-size:12px; }
+  footer a{ color: var(--teal); text-decoration:none; }
+
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(100px);
+    background: linear-gradient(135deg, var(--teal), #1bb8a3); color:#062a26; font-weight:700;
+    padding:14px 24px; border-radius:14px; z-index:200; transition: transform .3s ease;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4); font-family:'Noto Sans Ethiopic';
+  }
+  .toast.show{ transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="ball">75</div>
+    <div class="brand-name">ቢንጎ ጨዋታ<span class="sub">Bingo Hall &middot; 100 ካርቴላ</span></div>
+  </div>
+  <nav>
+    <button class="navbtn active" data-view="caller">መጥሪያ</button>
+    <button class="navbtn" data-view="cards">ካርቴላዎች</button>
+    <button class="navbtn acct" data-view="auth" id="authNavBtn">👤 <span id="authNavLabel">መመዝገቢያ</span></button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ================= CALLER VIEW ================= -->
+  <section class="view active" id="view-caller">
+    <div class="stage">
+      <div class="caller-panel">
+        <div class="stage-label">አሁን የተጠራው ቁጥር</div>
+        <div class="countdown-wrap" id="countdownWrap" style="display:none;">
+          <span class="cd-label" id="countdownLabel1">ጨዋታው ይጀምራል በ</span>
+          <span class="cd-num" id="countdownNum">30</span>
+          <span class="cd-label" id="countdownLabel2">ሰከንድ</span>
+        </div>
+        <div class="current-ball-wrap">
+          <div class="current-ball empty" id="currentBall">
+            <div class="num">ጨዋታው በቅርቡ ይጀምራል</div>
+          </div>
+        </div>
+
+        <div class="call-history" id="callHistory"></div>
+
+        <div class="stat-row">
+          <div class="stat-chip"><div class="n mono" id="statCalled">0</div><div class="l">የተጠሩ</div></div>
+          <div class="stat-chip"><div class="n mono" id="statLeft">75</div><div class="l">የቀሩ</div></div>
+          <div class="stat-chip"><div class="n mono" id="statTotal">75</div><div class="l">ጠቅላላ</div></div>
+        </div>
+      </div>
+
+      <div class="board-panel">
+        <div class="stage-label">ሁሉም ቁጥሮች (1-75)</div>
+        <div class="board-grid" id="boardGrid"></div>
+      </div>
+    </div>
+  </section>
+[7/18/2026 2:09 AM] Pop trade Support: <!-- ================= CARDS VIEW ================= -->
+  <section class="view" id="view-cards">
+    <div class="cards-toolbar">
+      <input type="text" class="search-input" id="cardSearch" placeholder="የካርቴላ ቁጥር ፈልግ (1-100)...">
+    </div>
+    <div class="cards-grid" id="cardsGrid"></div>
+  </section>
+
+  <!-- ================= AUTH / REGISTER VIEW ================= -->
+  <section class="view" id="view-auth">
+    <div class="auth-wrap">
+
+      <!-- Shown when logged in -->
+      <div id="authLoggedInPanel" style="display:none;">
+        <div class="auth-user-badge">
+          <div class="who">
+            ገብተዋል እንደ
+            <span class="phone" id="authUserPhone">—</span>
+          </div>
+          <button class="btn-logout" id="logoutBtn">ውጣ</button>
+        </div>
+
+        <div class="wallet-card">
+          <div>
+            <div class="lbl">የቢንጎ ሂሳብ ቀሪ ሂሳብ</div>
+            <div class="amt"><span id="walletBalance">0</span><span class="etb">ብር</span></div>
+          </div>
+          <button class="btn-deposit" id="openDepositBtn">💰 ገንዘብ አስገባ</button>
+        </div>
+
+        <div class="auth-card">
+          <div class="auth-head" style="margin-bottom:14px;">
+            <h2 style="font-size:16px;">የገንዘብ ጥያቄዎቼ</h2>
+          </div>
+          <div class="req-list" id="myRequestsList">
+            <div class="empty-state" style="padding:20px;"><div class="big">💳</div>ገና ምንም ጥያቄ የለም</div>
+          </div>
+        </div>
+
+        <div class="auth-card">
+          <div class="auth-head" style="margin-bottom:10px;">
+            <h2 style="font-size:16px;">🆘 እርዳታ ይፈልጋሉ?</h2>
+            <p>በቴሌግራም ወይም እዚሁ መልዕክት ይላኩልን</p>
+          </div>
+          <a href="https://t.me/mani_pop1" target="_blank" rel="noopener" class="btn btn-secondary" style="display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin-bottom:16px; text-decoration:none;">
+            ✈️ በቴሌግራም ያግኙን (@mani_pop1)
+          </a>
+
+          <form id="supportForm">
+            <div class="auth-field">
+              <label>መልዕክትዎ</label>
+              <textarea id="supportMessage" rows="3" placeholder="ችግርዎን ወይም ጥያቄዎን ይጻፉ..." required
+                style="width:100%; background: rgba(255,255,255,0.04); border:1px solid var(--panel-line); color:var(--ink); padding:13px 14px; border-radius:10px; font-family:'Noto Sans Ethiopic'; font-size:13.5px; resize:vertical;"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary auth-submit" id="supportSubmitBtn">📩&nbsp; መልዕክት ላክ</button>
+          </form>
+
+          <div class="req-list" id="mySupportList" style="margin-top:16px;"></div>
+        </div>
+      </div>
+
+      <!-- Shown when logged out -->
+      <div id="authFormPanel">
+        <div class="auth-card">
+          <div class="auth-head">
+            <div class="ball-lg"></div>
+            <h2>ወደ ቢንጎ ጨዋታ እንኳን በደህና መጡ</h2>
+            <p>ለመጫወት ይመዝገቡ ወይም ይግቡ</p>
+          </div>
+
+          <div class="auth-tabs">
+            <button class="auth-tab active" id="tabRegister">መመዝገቢያ</button>
+            <button class="auth-tab" id="tabLogin">ግባ</button>
+          </div>
+
+          <div class="auth-error" id="authError"></div>
+
+          <!-- Register form -->
+          <form id="registerForm">
+            <div class="auth-field">
+              <label>ሙሉ ስም</label>
+              <input type="text" id="regName" placeholder="ለምሳሌ፡ አበበ ከበደ" autocomplete="name" required>
+            </div>
+            <div class="auth-field">
+              <label>ስልክ ቁጥር</label>
+              <input type="tel" id="regPhone" placeholder="09xxxxxxxx" autocomplete="tel" required>
+            </div>
+            <div class="auth-field">
+              <label>የይለፍ ቃል</label>
+              <input type="password" id="regPassword" placeholder="ቢያንስ 6 ፊደላት" autocomplete="new-password" required>
+            </div>
+            <button type="submit" class="btn btn-primary auth-submit" id="registerSubmitBtn">📝&nbsp; ተመዝገብ</button>
+          </form>
+[7/18/2026 2:09 AM] Pop trade Support: <!-- Login form -->
+          <form id="loginForm" style="display:none;">
+            <div class="auth-field">
+              <label>ስልክ ቁጥር</label>
+              <input type="tel" id="loginPhone" placeholder="09xxxxxxxx" autocomplete="tel" required>
+            </div>
+            <div class="auth-field">
+              <label>የይለፍ ቃል</label>
+              <input type="password" id="loginPassword" placeholder="የይለፍ ቃል" autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="btn btn-primary auth-submit" id="loginSubmitBtn">🔑&nbsp; ግባ</button>
+          </form>
+
+          <div class="auth-switch" id="authSwitchRegister">
+            መለያ የለዎትም? <button type="button" id="gotoRegister">አሁን ይመዝገቡ</button>
+          </div>
+          <div class="auth-switch" id="authSwitchLogin" style="display:none;">
+            መለያ አለዎት? <button type="button" id="gotoLogin">ይግቡ</button>
+          </div>
+
+          <a href="https://t.me/mani_pop1" target="_blank" rel="noopener" class="btn btn-secondary" style="display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin-top:18px; text-decoration:none;">
+            ✈️ እርዳታ ይፈልጋሉ? በቴሌግራም ያግኙን
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<!-- ================= NEED FUNDS MODAL ================= -->
+<div class="modal-overlay" id="needFundsOverlay">
+  <div class="modal need-funds-modal" style="max-width:360px; text-align:center;">
+    <div class="modal-head" style="justify-content:center; border:none;">
+      <div class="modal-title">💳 በቂ ገንዘብ የለም</div>
+    </div>
+    <div style="font-size:40px; margin:6px 0;">🪙</div>
+    <div class="msg">ካርቴላ ለመያዝ 10 ብር ያስፈልጋል። እባክዎ መጀመሪያ ወደ ሂሳብዎ ገንዘብ ያስገቡ።</div>
+    <button class="btn btn-primary" id="needFundsDepositBtn" style="width:100%; margin-bottom:10px;">💰 ገንዘብ አስገባ</button>
+    <button class="btn btn-secondary" id="needFundsCloseBtn" style="width:100%;">ዝጋ</button>
+  </div>
+</div>
+
+<!-- ================= DEPOSIT MODAL ================= -->
+<div class="modal-overlay" id="depositModalOverlay">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-head">
+      <div class="modal-title">💰 ገንዘብ አስገባ</div>
+      <button class="close-x" id="depositModalClose">&times;</button>
+    </div>
+
+    <div class="pay-methods">
+      <div class="pay-method">
+        <div class="pm-name">Telebirr</div>
+        <div class="pm-num">0988590495 <button class="pm-copy" data-copy="0988590495">ቅዳ</button></div>
+      </div>
+      <div class="pay-method">
+        <div class="pm-name">M-Pesa</div>
+        <div class="pm-num">0715924800 <button class="pm-copy" data-copy="0715924800">ቅዳ</button></div>
+      </div>
+      <div class="pay-method">
+        <div class="pm-name">Abyssinia Bank</div>
+        <div class="pm-num">259265584 <button class="pm-copy" data-copy="259265584">ቅዳ</button></div>
+      </div>
+      <div class="pay-method">
+        <div class="pm-name">CBE</div>
+        <div class="pm-num">1000684531003 <button class="pm-copy" data-copy="1000684531003">ቅዳ</button></div>
+      </div>
+    </div>
+
+    <div class="auth-error" id="depositError"></div>
+
+    <form id="depositForm">
+      <div class="auth-field">
+        <label>የከፈሉበት መንገድ</label>
+        <select id="depositMethod" style="width:100%; background: rgba(255,255,255,0.04); border:1px solid var(--panel-line); color:var(--ink); padding:13px 14px; border-radius:10px; font-family:'Noto Sans Ethiopic'; font-size:14px;">
+          <option value="Telebirr">Telebirr</option>
+          <option value="M-Pesa">M-Pesa</option>
+          <option value="Abyssinia">Abyssinia Bank</option>
+          <option value="CBE">CBE</option>
+        </select>
+      </div>
+      <div class="auth-field">
+        <label>የገባው መጠን (ብር)</label>
+[7/18/2026 2:09 AM] Pop trade Support: <div class="quick-amounts" id="quickAmounts">
+          <button type="button" class="qa-btn" data-amt="10">10 ብር</button>
+          <button type="button" class="qa-btn" data-amt="20">20 ብር</button>
+          <button type="button" class="qa-btn" data-amt="100">100 ብር</button>
+          <button type="button" class="qa-btn" data-amt="200">200 ብር</button>
+        </div>
+        <input type="number" id="depositAmount" placeholder="ወይም ሌላ መጠን ያስገቡ" min="1" step="1" required>
+      </div>
+      <div class="auth-field">
+        <label>የክፍያ ማረጋገጫ Screenshot</label>
+        <div class="file-drop" id="fileDrop">
+          <input type="file" id="depositScreenshot" accept="image/*" required>
+          <div class="fd-icon">📷</div>
+          <div class="fd-text" id="fdText">ለመስቀል እዚህ ይንኩ</div>
+          <img class="file-preview" id="filePreview">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary auth-submit" id="depositSubmitBtn">✅&nbsp; ጥያቄ ላክ</button>
+    </form>
+  </div>
+</div>
+
+<!-- ================= ADMIN ACCESS (hidden) ================= -->
+<div class="admin-fab" id="adminFab">
+  <button id="adminFabBtn" title="Admin">⚙️</button>
+</div>
+
+<div class="modal-overlay" id="adminModalOverlay">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-head">
+      <div class="modal-title">🛠 Admin — የገንዘብ ጥያቄዎች</div>
+      <button class="close-x" id="adminModalClose">&times;</button>
+    </div>
+    <div id="adminLoginBox">
+      <div class="auth-error" id="adminError"></div>
+      <div class="auth-field">
+        <label>የAdmin ኮድ</label>
+        <input type="password" id="adminCode" placeholder="የይለፍ ኮድ ያስገቡ">
+      </div>
+      <button class="btn btn-primary auth-submit" id="adminLoginBtn">ግባ</button>
+    </div>
+    <div id="adminPanelBox" style="display:none;">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="adminTabDeposits">💰 ገንዘብ ጥያቄዎች</button>
+        <button class="auth-tab" id="adminTabSupport">🆘 ድጋፍ መልዕክቶች</button>
+      </div>
+      <div class="req-list" id="adminRequestsList"></div>
+      <div class="req-list" id="adminSupportList" style="display:none;"></div>
+    </div>
+  </div>
+</div>
+
+<footer>ቢንጎ ጨዋታ &middot; ለ Mani Pop ማህበረሰብ በፍቅር የተሰራ</footer>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="modalTitle">ካርቴላ #1</div>
+      <button class="close-x" id="modalClose">&times;</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+  import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+  const SUPABASE_URL = "https://ezfyjxejsqqueuczvmbs.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_Xzp0aRyg1oA5Q90nJSYggA_Z0rxBVaz";
+  const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  const EMAIL_SUFFIX = '@bingohall.app';
+  const ADMIN_CODE = 'ManiPop2026!'; // simple client-side gate, matches PopTrader-style hidden admin access
+  const SCREENSHOT_BUCKET = 'deposit-screenshots';
+
+  // Normalize Ethiopian phone numbers to a consistent E.164-like key: 251XXXXXXXXX
+  function normalizePhone(raw){
+    let p = (raw||'').trim().replace(/[\s\-()]/g,'');
+    if(p.startsWith('+')) p = p.slice(1);
+    if(p.startsWith('251')) return p;
+    if(p.startsWith('0')) return '251' + p.slice(1);
+    if(p.startsWith('9') || p.startsWith('7')) return '251' + p;
+    return p;
+  }
+  function phoneToEmail(phone){
+    return normalizePhone(phone) + EMAIL_SUFFIX;
+  }
+
+  function showAuthError(msg){
+    const el = document.getElementById('authError');
+    el.textContent = msg;
+    el.classList.add('show');
+  }
+  function clearAuthError(){
+    const el = document.getElementById('authError');
+    el.classList.remove('show');
+    el.textContent = '';
+  }
+[7/18/2026 2:09 AM] Pop trade Support: function friendlySupabaseError(err){
+    const msg = (err && err.message) || '';
+    const map = [
+      [/already registered|user already exists/i, 'ይህ ስልክ ቁጥር አስቀድሞ ተመዝግቧል። ይግቡ (ግባ የሚለውን ይጫኑ)።'],
+      [/invalid.*email/i, 'የስልክ ቁጥር ቅርጸት ትክክል አይደለም።'],
+      [/password.*at least|password.*6/i, 'የይለፍ ቃል ቢያንስ 6 ፊደላት ሊኖረው ይገባል።'],
+      [/invalid login credentials/i, 'የስልክ ቁጥር ወይም የይለፍ ቃል ትክክል አይደለም።'],
+      [/rate limit|too many/i, 'በጣም ብዙ ሙከራዎች ተደርገዋል። ትንሽ ቆይተው እንደገና ይሞክሩ።'],
+      [/network/i, 'የበይነመረብ ግንኙነት ችግር አለ። እባክዎ ይሞክሩ እንደገና።']
+    ];
+    for(const [re, text] of map){ if(re.test(msg)) return text; }
+    return 'ስህተት ተከስቷል፡ ' + (msg || 'እባክዎ እንደገና ይሞክሩ።');
+  }
+
+  // ---------- Register ----------
+  document.getElementById('registerForm').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    clearAuthError();
+    const name = document.getElementById('regName').value.trim();
+    const phoneRaw = document.getElementById('regPhone').value.trim();
+    const password = document.getElementById('regPassword').value;
+    if(!name  !phoneRaw  !password){ showAuthError('እባክዎ ሁሉንም መስኮች ይሙሉ።'); return; }
+    if(password.length < 6){ showAuthError('የይለፍ ቃል ቢያንስ 6 ፊደላት ሊኖረው ይገባል።'); return; }
+
+    const btn = document.getElementById('registerSubmitBtn');
+    btn.disabled = true; btn.textContent = 'እየተመዘገበ ነው...';
+    try{
+      const phone = normalizePhone(phoneRaw);
+      const email = phoneToEmail(phone);
+      const { data, error } = await sb.auth.signUp({ email, password });
+      if(error) throw error;
+      const user = data.user;
+      if(!user) throw new Error('ምዝገባ አልተሳካም፣ እባክዎ እንደገና ይሞክሩ።');
+
+      const { error: profileErr } = await sb.from('bingo_users').insert({
+        id: user.id, name, phone
+      });
+      if(profileErr) throw profileErr;
+
+      const { error: walletErr } = await sb.from('bingo_wallets').insert({
+        user_id: user.id, balance: 0
+      });
+      if(walletErr) throw walletErr;
+
+      showToast('በተሳካ ሁኔታ ተመዝግበዋል! እንኳን ደህና መጡ 🎉');
+    } catch(err){
+      showAuthError(friendlySupabaseError(err));
+    } finally {
+      btn.disabled = false; btn.innerHTML = '📝&nbsp; ተመዝግብ';
+    }
+  });
+
+  // ---------- Login ----------
+  document.getElementById('loginForm').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    clearAuthError();
+    const phoneRaw = document.getElementById('loginPhone').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    if(!phoneRaw || !password){ showAuthError('እባክዎ ሁሉንም መስኮች ይሙሉ።'); return; }
+
+    const btn = document.getElementById('loginSubmitBtn');
+    btn.disabled = true; btn.textContent = 'እየገባ ነው...';
+    try{
+      const email = phoneToEmail(phoneRaw);
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if(error) throw error;
+      showToast('በተሳካ ሁኔታ ገብተዋል 🎉');
+    } catch(err){
+      showAuthError(friendlySupabaseError(err));
+    } finally {
+      btn.disabled = false; btn.innerHTML = '🔑&nbsp; ግባ';
+    }
+  });
+
+  // ---------- Tab switching ----------
+  function showRegisterTab(){
+    document.getElementById('tabRegister').classList.add('active');
+    document.getElementById('tabLogin').classList.remove('active');
+    document.getElementById('registerForm').style.display = '';
+    document.getElementById('loginForm').style.display = 'none';
+    document.getElementById('authSwitchRegister').style.display = 'none';
+    document.getElementById('authSwitchLogin').style.display = '';
+    clearAuthError();
+  }
+  function showLoginTab(){
+    document.getElementById('tabLogin').classList.add('active');
+    document.getElementById('tabRegister').classList.remove('active');
+    document.getElementById('loginForm').style.display = '';
+    document.getElementById('registerForm').style.display = 'none';
+[7/18/2026 2:09 AM] Pop trade Support: document.getElementById('authSwitchLogin').style.display = 'none';
+    document.getElementById('authSwitchRegister').style.display = '';
+    clearAuthError();
+  }
+  document.getElementById('tabRegister').addEventListener('click', showRegisterTab);
+  document.getElementById('tabLogin').addEventListener('click', showLoginTab);
+  document.getElementById('gotoRegister').addEventListener('click', showRegisterTab);
+  document.getElementById('gotoLogin').addEventListener('click', showLoginTab);
+
+  // ---------- Logout ----------
+  document.getElementById('logoutBtn').addEventListener('click', async ()=>{
+    await sb.auth.signOut();
+    showToast('ወጥተዋል');
+  });
+
+  // ---------- Auth state ----------
+  let currentUser = null;
+  let walletChannel = null;
+  let requestsChannel = null;
+
+  async function loadWalletBalance(userId){
+    const { data, error } = await sb.from('bingo_wallets').select('balance').eq('user_id', userId).single();
+    if(error){ console.error('wallet load error', error); return; }
+    document.getElementById('walletBalance').textContent = Number(data.balance || 0).toLocaleString('en-US');
+  }
+
+  async function loadMyRequests(userId){
+    const { data, error } = await sb.from('deposit_requests')
+      .select('*').eq('user_id', userId).order('created_at', { ascending:false });
+    if(error){ console.error('myRequests load error', error); return; }
+    renderMyRequests(data || []);
+  }
+
+  function subscribeUserRealtime(userId){
+    unsubscribeUserRealtime();
+
+    walletChannel = sb.channel('wallet-' + userId)
+      .on('postgres_changes', { event:'*', schema:'public', table:'bingo_wallets', filter:user_id=eq.${userId} },
+        ()=> loadWalletBalance(userId))
+      .subscribe();
+
+    requestsChannel = sb.channel('requests-' + userId)
+      .on('postgres_changes', { event:'*', schema:'public', table:'deposit_requests', filter:user_id=eq.${userId} },
+        ()=> loadMyRequests(userId))
+      .subscribe();
+  }
+  function unsubscribeUserRealtime(){
+    if(walletChannel){ sb.removeChannel(walletChannel); walletChannel = null; }
+    if(requestsChannel){ sb.removeChannel(requestsChannel); requestsChannel = null; }
+  }
+
+  async function refreshAuthUI(session){
+    const navLabel = document.getElementById('authNavLabel');
+    const navBtn = document.getElementById('authNavBtn');
+    const user = session ? session.user : null;
+    currentUser = user;
+    window.currentSupabaseUid = user ? user.id : null;
+    if(window.onCardClaimsUpdated) window.onCardClaimsUpdated();
+
+    unsubscribeUserRealtime();
+
+    if(user){
+      let displayPhone = user.email ? user.email.replace(EMAIL_SUFFIX,'') : '';
+      document.getElementById('authUserPhone').textContent = displayPhone;
+      document.getElementById('authLoggedInPanel').style.display = '';
+      document.getElementById('authFormPanel').style.display = 'none';
+      navLabel.textContent = 'መለያዬ';
+      navBtn.classList.add('logged-in');
+
+      await loadWalletBalance(user.id);
+      await loadMyRequests(user.id);
+      await loadMySupportMessages(user.id);
+      subscribeUserRealtime(user.id);
+    } else {
+      document.getElementById('authLoggedInPanel').style.display = 'none';
+      document.getElementById('authFormPanel').style.display = '';
+      navLabel.textContent = 'መመዝገቢያ';
+      navBtn.classList.remove('logged-in');
+    }
+  }
+
+  sb.auth.onAuthStateChange((_event, session)=>{ refreshAuthUI(session); });
+  sb.auth.getSession().then(({ data })=> refreshAuthUI(data.session));
+
+  function statusLabel(status){
+    if(status==='approved') return { cls:'approved', text:'ጸድቋል ✓' };
+    if(status==='rejected') return { cls:'rejected', text:'ውድቅ ሆኗል ✕' };
+    return { cls:'pending', text:'በመጠባበቅ ላይ...' };
+  }
+
+  function renderMyRequests(reqs){
+    const wrap = document.getElementById('myRequestsList');
+[7/18/2026 2:09 AM] Pop trade Support: if(!reqs.length){
+      wrap.innerHTML = '<div class="empty-state" style="padding:20px;"><div class="big">💳</div>ገና ምንም ጥያቄ የለም</div>';
+      return;
+    }
+    wrap.innerHTML = '';
+    reqs.forEach(r=>{
+      const s = statusLabel(r.status);
+      const d = document.createElement('div');
+      d.className = 'req-item';
+      const dateStr = r.created_at ? new Date(r.created_at).toLocaleDateString() : '';
+      d.innerHTML = 
+        <div class="req-info">
+          <b>${Number(r.amount||0).toLocaleString('en-US')} ብር</b>
+          <div class="req-meta">${r.method || ''} ${dateStr ? '· ' + dateStr : ''}</div>
+        </div>
+        <span class="req-status ${s.cls}">${s.text}</span>
+      ;
+      wrap.appendChild(d);
+    });
+  }
+
+  // ---------- Deposit modal ----------
+  const depositModal = document.getElementById('depositModalOverlay');
+  document.getElementById('openDepositBtn').addEventListener('click', ()=>{
+    depositModal.classList.add('show');
+  });
+  document.getElementById('depositModalClose').addEventListener('click', ()=> depositModal.classList.remove('show'));
+  depositModal.addEventListener('click', (e)=>{ if(e.target===depositModal) depositModal.classList.remove('show'); });
+
+  document.querySelectorAll('.pm-copy').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const val = btn.dataset.copy;
+      navigator.clipboard.writeText(val).then(()=>showToast('ተቀድቷል: ' + val)).catch(()=>{});
+    });
+  });
+
+  const depositAmountInput = document.getElementById('depositAmount');
+  document.querySelectorAll('.qa-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.qa-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      depositAmountInput.value = btn.dataset.amt;
+    });
+  });
+  depositAmountInput.addEventListener('input', ()=>{
+    const v = depositAmountInput.value;
+    document.querySelectorAll('.qa-btn').forEach(b=>{
+      b.classList.toggle('active', b.dataset.amt === v);
+    });
+  });
+
+  let depositFile = null;
+  const fileDrop = document.getElementById('fileDrop');
+  const fileInput = document.getElementById('depositScreenshot');
+  const filePreview = document.getElementById('filePreview');
+  const fdText = document.getElementById('fdText');
+
+  fileDrop.addEventListener('click', ()=> fileInput.click());
+  fileInput.addEventListener('change', ()=>{
+    const f = fileInput.files[0];
+    if(!f) return;
+    depositFile = f;
+    fileDrop.classList.add('has-file');
+    fdText.textContent = f.name;
+    const reader = new FileReader();
+    reader.onload = (e)=>{
+      filePreview.src = e.target.result;
+      filePreview.classList.add('show');
+    };
+    reader.readAsDataURL(f);
+  });
+
+  function showDepositError(msg){
+    const el = document.getElementById('depositError');
+    el.textContent = msg; el.classList.add('show');
+  }
+  function clearDepositError(){
+    const el = document.getElementById('depositError');
+    el.classList.remove('show'); el.textContent = '';
+  }
+
+  document.getElementById('depositForm').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    clearDepositError();
+    if(!currentUser){ showDepositError('እባክዎ መጀመሪያ ይግቡ።'); return; }
+    const method = document.getElementById('depositMethod').value;
+    const amount = Number(document.getElementById('depositAmount').value);
+    if(!amount || amount <= 0){ showDepositError('እባክዎ ትክክለኛ መጠን ያስገቡ።'); return; }
+    if(!depositFile){ showDepositError('እባክዎ የክፍያ ማረጋገጫ screenshot ይስቀሉ።'); return; }
+
+    const btn = document.getElementById('depositSubmitBtn');
+    btn.disabled = true; btn.textContent = 'እየተላከ ነው...';
+    try{
+      const ext = (depositFile.name.split('.').pop() || 'jpg').toLowerCase();
+      const path = ${currentUser.id}/${Date.now()}.${ext};
+
+      const { error: upErr } = await sb.storage.from(SCREENSHOT_BUCKET).upload(path, depositFile, {
+        cacheControl: '3600', upsert: false
+      });
+      if(upErr) throw upErr;
+[7/18/2026 2:09 AM] Pop trade Support: const { data: pub } = sb.storage.from(SCREENSHOT_BUCKET).getPublicUrl(path);
+      const screenshotUrl = pub.publicUrl;
+
+      const phone = currentUser.email ? currentUser.email.replace(EMAIL_SUFFIX,'') : '';
+      const { error: insErr } = await sb.from('deposit_requests').insert({
+        user_id: currentUser.id, phone, method, amount,
+        screenshot_url: screenshotUrl, status: 'pending'
+      });
+      if(insErr) throw insErr;
+
+      showToast('ጥያቄዎ ተልኳል! Admin እስኪያጸድቀው ይጠብቁ።');
+      document.getElementById('depositForm').reset();
+      document.querySelectorAll('.qa-btn').forEach(b=>b.classList.remove('active'));
+      depositFile = null;
+      fileDrop.classList.remove('has-file');
+      fdText.textContent = 'ለመስቀል እዚህ ይንኩ';
+      filePreview.classList.remove('show');
+      depositModal.classList.remove('show');
+    } catch(err){
+      showDepositError(friendlySupabaseError(err));
+    } finally {
+      btn.disabled = false; btn.innerHTML = '✅&nbsp; ጥያቄ ላክ';
+    }
+  });
+
+  // ---------- Admin panel ----------
+  const adminModal = document.getElementById('adminModalOverlay');
+  const adminFab = document.getElementById('adminFab');
+  let adminUnlocked = false;
+  let adminChannel = null;
+
+  // Reveal the hidden admin gear icon after 5 clicks on the footer text (mirrors PopTrader's hidden-admin pattern)
+  let footerClicks = 0;
+  const footerEl = document.querySelector('footer');
+  if(footerEl){
+    footerEl.style.cursor = 'default';
+    footerEl.addEventListener('click', ()=>{
+      footerClicks++;
+      if(footerClicks >= 5){ adminFab.classList.add('show'); footerClicks = 0; }
+    });
+  }
+
+  document.getElementById('adminFabBtn').addEventListener('click', ()=>{
+    adminModal.classList.add('show');
+  });
+  document.getElementById('adminModalClose').addEventListener('click', ()=> adminModal.classList.remove('show'));
+  adminModal.addEventListener('click', (e)=>{ if(e.target===adminModal) adminModal.classList.remove('show'); });
+
+  document.getElementById('adminLoginBtn').addEventListener('click', ()=>{
+    const code = document.getElementById('adminCode').value;
+    const errEl = document.getElementById('adminError');
+    if(code === ADMIN_CODE){
+      adminUnlocked = true;
+      document.getElementById('adminLoginBox').style.display = 'none';
+      document.getElementById('adminPanelBox').style.display = '';
+      errEl.classList.remove('show');
+      loadAdminRequests();
+      subscribeAdminRealtime();
+    } else {
+      errEl.textContent = 'የተሳሳተ ኮድ ነው።';
+      errEl.classList.add('show');
+    }
+  });
+
+  async function loadAdminRequests(){
+    const { data, error } = await sb.from('deposit_requests').select('*').order('created_at', { ascending:false });
+    if(error){ console.error('admin load error', error); return; }
+    renderAdminRequests(data || []);
+  }
+
+  function subscribeAdminRealtime(){
+    if(adminChannel) return;
+    adminChannel = sb.channel('admin-requests')
+      .on('postgres_changes', { event:'*', schema:'public', table:'deposit_requests' }, ()=> loadAdminRequests())
+      .subscribe();
+  }
+
+  function renderAdminRequests(reqs){
+    const wrap = document.getElementById('adminRequestsList');
+    if(!reqs.length){
+      wrap.innerHTML = '<div class="empty-state" style="padding:20px;"><div class="big">📭</div>ገና ምንም ጥያቄ የለም</div>';
+      return;
+    }
+    wrap.innerHTML = '';
+    reqs.forEach(r=>{
+      const s = statusLabel(r.status);
+      const d = document.createElement('div');
+      d.className = 'req-item';
+      const dateStr = r.created_at ? new Date(r.created_at).toLocaleString() : '';
+      d.innerHTML = `
+        <div class="req-info">
+          <b>${Number(r.amount0).toLocaleString('en-US')} ብር</b> — ${r.phone  ''}
+          <div class="req-meta">${r.method || ''} · ${dateStr}</div>
+[7/18/2026 2:09 AM] Pop trade Support: <div><a class="req-ss-link" href="${r.screenshot_url}" target="_blank" rel="noopener">screenshot ይመልከቱ</a></div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="req-status ${s.cls}">${s.text}</span>
+          ${r.status==='pending' ? 
+            <div class="req-actions">
+              <button class="btn-approve" data-id="${r.id}">አጽድቅ</button>
+              <button class="btn-reject" data-id="${r.id}">ውድቅ</button>
+            </div> : ''}
+        </div>
+      `;
+      wrap.appendChild(d);
+    });
+
+    wrap.querySelectorAll('.btn-approve').forEach(btn=>{
+      btn.addEventListener('click', async ()=>{
+        btn.disabled = true;
+        try{
+          const { error } = await sb.rpc('approve_deposit', { request_id: btn.dataset.id });
+          if(error) throw error;
+          showToast('ጥያቄው ጸድቋል፣ ገንዘቡ ተጨምሯል');
+        } catch(err){
+          showToast('ስህተት ተከስቷል');
+          console.error(err);
+        }
+      });
+    });
+    wrap.querySelectorAll('.btn-reject').forEach(btn=>{
+      btn.addEventListener('click', async ()=>{
+        btn.disabled = true;
+        try{
+          const { error } = await sb.rpc('reject_deposit', { request_id: btn.dataset.id });
+          if(error) throw error;
+          showToast('ጥያቄው ውድቅ ተደርጓል');
+        } catch(err){
+          showToast('ስህተት ተከስቷል');
+          console.error(err);
+        }
+      });
+    });
+  }
+
+  // expose showToast for the module scope (defined later in classic script)
+  // ---------- Card claims (wallet-linked) ----------
+  const CARD_PRICE = 10;
+  const needFundsOverlay = document.getElementById('needFundsOverlay');
+  document.getElementById('needFundsCloseBtn').addEventListener('click', ()=> needFundsOverlay.classList.remove('show'));
+  needFundsOverlay.addEventListener('click', (e)=>{ if(e.target===needFundsOverlay) needFundsOverlay.classList.remove('show'); });
+  document.getElementById('needFundsDepositBtn').addEventListener('click', ()=>{
+    needFundsOverlay.classList.remove('show');
+    // jump to account/deposit
+    document.querySelectorAll('.navbtn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    document.getElementById('authNavBtn').classList.add('active');
+    document.getElementById('view-auth').classList.add('active');
+    setTimeout(()=> document.getElementById('openDepositBtn')?.click(), 150);
+  });
+
+  // Called by the classic (cards) script when a user taps an unclaimed card.
+  // Returns { ok:true } on success, or { ok:false, reason:'AUTH'|'FUNDS'|'TAKEN'|'ERROR' }
+  window.attemptClaimCard = async function(cardId){
+    if(!currentUser){
+      showToast('ካርቴላ ለመያዝ እባክዎ መጀመሪያ ይመዝገቡ ወይም ይግቡ');
+      document.querySelectorAll('.navbtn').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+      document.getElementById('authNavBtn').classList.add('active');
+      document.getElementById('view-auth').classList.add('active');
+      return { ok:false, reason:'AUTH' };
+    }
+    try{
+      const { error } = await sb.rpc('claim_card', { p_card_id: cardId, p_price: CARD_PRICE });
+      if(error){
+        if(/INSUFFICIENT_FUNDS/.test(error.message)){
+          needFundsOverlay.classList.add('show');
+          return { ok:false, reason:'FUNDS' };
+        }
+        if(/CARD_TAKEN|duplicate key/i.test(error.message)){
+          showToast('ይህ ካርቴላ አስቀድሞ ተይዟል');
+          return { ok:false, reason:'TAKEN' };
+        }
+        throw error;
+      }
+      showToast('ካርቴላ #'+cardId+' ተይዟል! 10 ብር ተቀናሽ ተደርጓል');
+      return { ok:true };
+    } catch(err){
+      console.error(err);
+      showToast('ስህተት ተከስቷል፣ እባክዎ እንደገና ይሞክሩ');
+      return { ok:false, reason:'ERROR' };
+    }
+  };
+
+  // Live map of card_id -> { user_id, phone } so the cards UI can show "taken" state
+  window.cardClaimsMap = {};
+  let claimsChannel = null;
+[7/18/2026 2:09 AM] Pop trade Support: async function loadCardClaims(){
+    const { data, error } = await sb.from('card_claims').select('card_id,user_id,phone');
+    if(error){ console.error('claims load error', error); return; }
+    const map = {};
+    (data||[]).forEach(row=>{ map[row.card_id] = row; });
+    window.cardClaimsMap = map;
+    if(window.onCardClaimsUpdated) window.onCardClaimsUpdated();
+  }
+
+  function subscribeCardClaims(){
+    if(claimsChannel) return;
+    claimsChannel = sb.channel('card-claims')
+      .on('postgres_changes', { event:'*', schema:'public', table:'card_claims' }, ()=> loadCardClaims())
+      .subscribe();
+  }
+
+  loadCardClaims();
+  subscribeCardClaims();
+
+  // Admin: clear all claims when starting a new round
+  window.clearAllClaimsRemote = async function(){
+    const { error } = await sb.rpc('clear_all_claims');
+    if(error){ console.error(error); showToast('ካርቴላዎችን ማጽዳት አልተሳካም'); }
+  };
+
+  // ---------- Support messages ----------
+  document.getElementById('supportForm').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    if(!currentUser){ showToast('እባክዎ መጀመሪያ ይግቡ'); return; }
+    const msgEl = document.getElementById('supportMessage');
+    const message = msgEl.value.trim();
+    if(!message) return;
+    const btn = document.getElementById('supportSubmitBtn');
+    btn.disabled = true; btn.textContent = 'እየተላከ ነው...';
+    try{
+      const phone = currentUser.email ? currentUser.email.replace(EMAIL_SUFFIX,'') : '';
+      const { error } = await sb.from('support_messages').insert({
+        user_id: currentUser.id, phone, message
+      });
+      if(error) throw error;
+      msgEl.value = '';
+      showToast('መልዕክትዎ ተልኳል! በቅርቡ እንመልስልዎታለን');
+      loadMySupportMessages(currentUser.id);
+    } catch(err){
+      showToast('ስህተት ተከስቷል፣ እባክዎ እንደገና ይሞክሩ');
+      console.error(err);
+    } finally {
+      btn.disabled = false; btn.innerHTML = '📩&nbsp; መልዕክት ላክ';
+    }
+  });
+
+  async function loadMySupportMessages(userId){
+    const { data, error } = await sb.from('support_messages')
+      .select('*').eq('user_id', userId).order('created_at', { ascending:false });
+    if(error){ console.error(error); return; }
+    renderMySupportMessages(data || []);
+  }
+
+  function renderMySupportMessages(msgs){
+    const wrap = document.getElementById('mySupportList');
+    if(!msgs.length){ wrap.innerHTML = ''; return; }
+    wrap.innerHTML = '';
+    msgs.forEach(m=>{
+      const d = document.createElement('div');
+      d.className = 'support-item';
+      const dateStr = m.created_at ? new Date(m.created_at).toLocaleString() : '';
+      d.innerHTML = 
+        <div class="sup-msg">${escapeHtml(m.message)}</div>
+        <div class="sup-meta">${dateStr} · ${m.status==='answered' ? 'ተመልሷል ✓' : 'በመጠባበቅ ላይ'}</div>
+        ${m.admin_reply ? <div class="sup-reply"><div class="lbl">የMani Pop ምላሽ</div>${escapeHtml(m.admin_reply)}</div> : ''}
+      ;
+      wrap.appendChild(d);
+    });
+  }
+
+  function escapeHtml(s){
+    const d = document.createElement('div');
+    d.textContent = s || '';
+    return d.innerHTML;
+  }
+
+  // ---------- Admin: support tab ----------
+  let adminSupportChannel = null;
+
+  async function loadAdminSupportMessages(){
+    const { data, error } = await sb.rpc('get_all_support_messages');
+    if(error){ console.error('admin support load error', error); return; }
+    renderAdminSupportMessages(data || []);
+  }
+
+  function subscribeAdminSupportRealtime(){
+    if(adminSupportChannel) return;
+    adminSupportChannel = sb.channel('admin-support')
+      .on('postgres_changes', { event:'*', schema:'public', table:'support_messages' }, ()=> loadAdminSupportMessages())
+      .subscribe();
+  }
+
+  function renderAdminSupportMessages(msgs){
+    const wrap = document.getElementById('adminSupportList');
+    if(!msgs.length){
+      wrap.innerHTML = '<div class="empty-state" style="padding:20px;"><div class="big">📭</div>ገና ምንም መልዕክት የለም</div>';
+[7/18/2026 2:09 AM] Pop trade Support: return;
+    }
+    wrap.innerHTML = '';
+    msgs.forEach(m=>{
+      const d = document.createElement('div');
+      d.className = 'support-item';
+      const dateStr = m.created_at ? new Date(m.created_at).toLocaleString() : '';
+      d.innerHTML = 
+        <div class="sup-msg"><b style="color:var(--gold); font-family:'Space Mono';">${escapeHtml(m.phone||'')}</b><br>${escapeHtml(m.message)}</div>
+        <div class="sup-meta">${dateStr} · ${m.status==='answered' ? 'ተመልሷል ✓' : 'በመጠባበቅ ላይ'}</div>
+        ${m.admin_reply ? <div class="sup-reply"><div class="lbl">የተላከ ምላሽ</div>${escapeHtml(m.admin_reply)}</div> : 
+          <div class="support-reply-form">
+            <input type="text" placeholder="ምላሽ ይጻፉ..." data-reply-for="${m.id}">
+            <button data-send-reply="${m.id}">ላክ</button>
+          </div>
+        }
+      ;
+      wrap.appendChild(d);
+    });
+
+    wrap.querySelectorAll('[data-send-reply]').forEach(btn=>{
+      btn.addEventListener('click', async ()=>{
+        const id = btn.dataset.sendReply;
+        const input = wrap.querySelector(input[data-reply-for="${id}"]);
+        const reply = input.value.trim();
+        if(!reply) return;
+        btn.disabled = true;
+        try{
+          const { error } = await sb.rpc('reply_support_message', { p_id: id, p_reply: reply });
+          if(error) throw error;
+          showToast('ምላሽ ተልኳል');
+        } catch(err){
+          showToast('ስህተት ተከስቷል');
+          console.error(err);
+          btn.disabled = false;
+        }
+      });
+    });
+  }
+
+  document.getElementById('adminTabDeposits').addEventListener('click', ()=>{
+    document.getElementById('adminTabDeposits').classList.add('active');
+    document.getElementById('adminTabSupport').classList.remove('active');
+    document.getElementById('adminRequestsList').style.display = '';
+    document.getElementById('adminSupportList').style.display = 'none';
+  });
+  document.getElementById('adminTabSupport').addEventListener('click', ()=>{
+    document.getElementById('adminTabSupport').classList.add('active');
+    document.getElementById('adminTabDeposits').classList.remove('active');
+    document.getElementById('adminSupportList').style.display = '';
+    document.getElementById('adminRequestsList').style.display = 'none';
+    loadAdminSupportMessages();
+    subscribeAdminSupportRealtime();
+  });
+
+  window.showToast = function(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'), 2200);
+  };
+</script>
+
+<script>
+(function(){
+  // ---------- State ----------
+  const LETTERS = ['B','I','N','G','O'];
+  const RANGES = { B:[1,15], I:[16,30], N:[31,45], G:[46,60], O:[61,75] };
+  const COLORS = { B:'var(--b)', I:'var(--i)', N:'var(--n)', G:'var(--g)', O:'var(--o)' };
+
+  let calledNumbers = [];   // order of calling
+  let calledSet = new Set();
+  let remaining = [];
+  let autoTimer = null;
+  let autoOn = false;
+
+  let cards = [];           // 100 generated cards
+  const NUM_CARDS = 100;
+
+  // ---------- Utilities ----------
+  function shuffle(arr){
+    const a = arr.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+  }
+
+  function letterForNumber(n){
+    for(const L of LETTERS){ if(n>=RANGES[L][0] && n<=RANGES[L][1]) return L; }
+    return '';
+  }
+
+  // showToast is defined globally by the Supabase auth module script above
+
+  // ---------- Card generation ----------
+  function generateCard(id){
+    const cols = {};
+    for(const L of LETTERS){
+      const [lo,hi] = RANGES[L];
+      const pool = [];
+      for(let n=lo;n<=hi;n++) pool.push(n);
+      cols[L] = shuffle(pool).slice(0,5);
+    }
+    // grid[row][colIndex]
+    const grid = [];
+    for(let r=0;r<5;r++){
+      const row = [];
+      for(let c=0;c<5;c++){
+        if(r===2 && c===2){ row.push('FREE'); }
+        else { row.push(cols[LETTERS[c]][r]); }
+      }
+      grid.push(row);
+    }
+    return { id, grid, marks: initMarks() };
+  }
+[7/18/2026 2:09 AM] Pop trade Support: function initMarks(){
+    const m = [];
+    for(let r=0;r<5;r++){ m.push([false,false,true,false,false].slice()); } // center free
+    // fix: center should be true only at r2c2
+    for(let r=0;r<5;r++){
+      for(let c=0;c<5;c++){ m[r][c] = (r===2 && c===2); }
+    }
+    return m;
+  }
+
+  function generateAllCards(){
+    cards = [];
+    for(let i=1;i<=NUM_CARDS;i++){ cards.push(generateCard(i)); }
+  }
+
+  function checkBingo(card){
+    const m = card.marks;
+    let lines = 0;
+    // rows
+    for(let r=0;r<5;r++){ if(m[r].every(v=>v)) lines++; }
+    // cols
+    for(let c=0;c<5;c++){ if([0,1,2,3,4].every(r=>m[r][c])) lines++; }
+    // diagonals
+    if([0,1,2,3,4].every(i=>m[i][i])) lines++;
+    if([0,1,2,3,4].every(i=>m[i][4-i])) lines++;
+    return lines >= 2; // "Two Lines" win condition
+  }
+
+  // ---------- Caller logic ----------
+  let countdownTimer = null;
+  let countdownVal = 30;
+  const WAIT_SECONDS = 30;   // one-time prep time before the game starts (players pick cards / pay)
+  const CALL_INTERVAL_MS = 1000; // how often numbers are called once the game is running
+
+  function resetGame(){
+    calledNumbers = [];
+    calledSet = new Set();
+    remaining = [];
+    for(let n=1;n<=75;n++) remaining.push(n);
+    remaining = shuffle(remaining);
+    stopCountdown();
+    stopCallLoop();
+    renderCallerBall(null);
+    renderHistory();
+    renderStats();
+    renderBoard();
+    // reset card marks (keep free center)
+    cards.forEach(c=>{ c.marks = initMarks(); });
+    renderCardsGrid(document.getElementById('cardSearch').value);
+    announcedWinners = new Set();
+    if(window.clearAllClaimsRemote) window.clearAllClaimsRemote();
+  }
+
+  const MAX_CALLS_BEFORE_RESET = 25;
+
+  function callNext(){
+    if(remaining.length===0){
+      showToast('ሁሉም ቁጥሮች ተጠርተዋል!');
+      stopCallLoop();
+      return;
+    }
+    const n = remaining.pop();
+    calledNumbers.push(n);
+    calledSet.add(n);
+    renderCallerBall(n);
+    renderHistory();
+    renderStats();
+    renderBoard();
+    autoMarkCards(n);
+    checkForNewWinners();
+
+    if(announcedWinners.size === 0 && calledNumbers.length >= MAX_CALLS_BEFORE_RESET){
+      stopCallLoop();
+      showToast('25 ቁጥሮች ተጠርተዋል፣ ማንም አላሸነፈም። ጨዋታው እንደገና ይጀምራል...');
+      setTimeout(()=>{
+        resetGame();
+        startWaitCountdown();
+      }, 2500);
+      return;
+    }
+
+    if(remaining.length===0){ stopCallLoop(); }
+  }
+
+  let announcedWinners = new Set();
+  function checkForNewWinners(){
+    cards.forEach(c=>{
+      if(checkBingo(c) && !announcedWinners.has(c.id)){
+        announcedWinners.add(c.id);
+        showToast('🎉 ካርቴላ #'+c.id+' ሁለት መስመር ሞልቶ አሸነፈ!');
+      }
+    });
+  }
+
+  function autoMarkCards(n){
+    cards.forEach(c=>{
+      for(let r=0;r<5;r++){
+        for(let col=0;col<5;col++){
+          if(c.grid[r][col]===n){ c.marks[r][col]=true; }
+        }
+      }
+    });
+  }
+
+  // ---------- One-time 30s waiting countdown before the game starts ----------
+  function startWaitCountdown(){
+    stopCountdown();
+    countdownVal = WAIT_SECONDS;
+    const wrap = document.getElementById('countdownWrap');
+    const num = document.getElementById('countdownNum');
+    const label1 = document.getElementById('countdownLabel1');
+    const label2 = document.getElementById('countdownLabel2');
+    if(label1) label1.textContent = 'ጨዋታው ይጀምራል በ';
+    if(label2) label2.textContent = 'ሰከንድ';
+    wrap.style.display = 'flex';
+    wrap.classList.remove('urgent');
+    num.textContent = countdownVal;
+    countdownTimer = setInterval(()=>{
+      countdownVal--;
+      if(countdownVal <= 5) wrap.classList.add('urgent');
+      if(countdownVal <= 0){
+        stopCountdown();
+        startCallLoop();
+        return;
+      }
+      num.textContent = countdownVal;
+    }, 1000);
+  }
+  function stopCountdown(){
+    clearInterval(countdownTimer);
+    countdownTimer = null;
+    const wrap = document.getElementById('countdownWrap');
+    if(wrap) wrap.style.display = 'none';
+  }
+[7/18/2026 2:09 AM] Pop trade Support: // ---------- Fast 1-second auto-call loop once the game is running ----------
+  let callLoopTimer = null;
+  function startCallLoop(){
+    stopCallLoop();
+    callNext(); // call the first number immediately
+    callLoopTimer = setInterval(()=>{
+      if(remaining.length===0){ stopCallLoop(); return; }
+      callNext();
+    }, CALL_INTERVAL_MS);
+  }
+  function stopCallLoop(){
+    clearInterval(callLoopTimer);
+    callLoopTimer = null;
+  }
+
+  function renderCallerBall(n){
+    const el = document.getElementById('currentBall');
+    if(n===null){
+      el.className = 'current-ball empty';
+      el.innerHTML = '<div class="num">ጀምር የሚለውን ተጫን</div>';
+      return;
+    }
+    const L = letterForNumber(n);
+    el.className = 'current-ball b-'+L;
+    el.innerHTML = '<div class="letter">'+L+'</div><div class="num">'+n+'</div>';
+  }
+
+  function renderHistory(){
+    const wrap = document.getElementById('callHistory');
+    wrap.innerHTML = '';
+    const recent = calledNumbers.slice().reverse();
+    recent.forEach(n=>{
+      const L = letterForNumber(n);
+      const d = document.createElement('div');
+      d.className = 'hist-ball b-'+L;
+      d.textContent = L+n;
+      wrap.appendChild(d);
+    });
+  }
+
+  function renderStats(){
+    document.getElementById('statCalled').textContent = calledNumbers.length;
+    document.getElementById('statLeft').textContent = 75 - calledNumbers.length;
+  }
+
+  function renderBoard(){
+    const grid = document.getElementById('boardGrid');
+    grid.innerHTML = '';
+    // header row
+    grid.appendChild(document.createElement('div'));
+    LETTERS.forEach(L=>{});
+    // build: letter col + 15 columns... actually simpler: letter label row on left per row
+    grid.innerHTML = '';
+    for(const L of LETTERS){
+      const label = document.createElement('div');
+      label.className = 'board-letter';
+      label.style.color = COLORS[L];
+      label.textContent = L;
+      grid.appendChild(label);
+      const [lo,hi] = RANGES[L];
+      for(let n=lo;n<=hi;n++){
+        const cell = document.createElement('div');
+        cell.className = 'board-cell';
+        cell.textContent = n;
+        if(calledSet.has(n)){
+          cell.classList.add('hit');
+          cell.style.background = COLORS[L];
+        }
+        grid.appendChild(cell);
+      }
+    }
+  }
+
+  // ---------- Cards view ----------
+  function renderCardsGrid(filter){
+    const wrap = document.getElementById('cardsGrid');
+    wrap.innerHTML = '';
+    const f = (filter||'').trim();
+    const filtered = f ? cards.filter(c=>String(c.id).includes(f)) : cards;
+
+    if(filtered.length===0){
+      wrap.innerHTML = '<div class="empty-state"><div class="big">🔍</div>ካርቴላ አልተገኘም</div>';
+      return;
+    }
+
+    const myUid = (window.currentSupabaseUid) || null;
+
+    filtered.forEach(card=>{
+      const el = document.createElement('div');
+      el.className = 'bcard';
+      el.style.position = 'relative';
+      el.dataset.id = card.id;
+      const claim = window.cardClaimsMap ? window.cardClaimsMap[card.id] : null;
+      const isTaken = !!claim;
+      const isMine = claim && window.currentSupabaseUid && claim.user_id === window.currentSupabaseUid;
+      if(isTaken && !isMine) el.classList.add('taken');
+      if(isMine) el.classList.add('mine');
+
+      const win = checkBingo(card);
+      el.innerHTML = renderCardHTML(card, win, false);
+      if(!isTaken){
+        const badge = document.createElement('div');
+        badge.className = 'claim-price-badge';
+        badge.textContent = '10 ብር';
+        el.appendChild(badge);
+      }
+      el.addEventListener('click', async ()=>{
+        if(isTaken && !isMine){ showToast('ይህ ካርቴላ ተይዟል'); return; }
+        if(!isTaken){
+          if(!window.attemptClaimCard){ return; }
+          const res = await window.attemptClaimCard(card.id);
+          if(!res.ok) return;
+        }
+        openModal(card.id);
+      });
+      wrap.appendChild(el);
+    });
+  }
+[7/18/2026 2:09 AM] Pop trade Support: // Re-render cards grid whenever claims change in realtime
+  window.onCardClaimsUpdated = function(){
+    if(document.getElementById('view-cards').classList.contains('active')){
+      renderCardsGrid(document.getElementById('cardSearch').value);
+    }
+  };
+
+  function renderCardHTML(card, win, big){
+    let html = '<div class="bcard-head"><div class="bcard-id">ካርቴላ #'+card.id+'</div><div class="bcard-win '+(win?'show':'')+'">🎉 ቢንጎ!</div></div>';
+    html += '<div class="bgrid">';
+    LETTERS.forEach(L=>{ html += '<div class="hdr hdr-'+L+'">'+L+'</div>'; });
+    for(let r=0;r<5;r++){
+      for(let c=0;c<5;c++){
+        const val = card.grid[r][c];
+        const marked = card.marks[r][c];
+        if(val==='FREE'){
+          html += '<div class="cell free">ነጻ</div>';
+        } else {
+          const wasCalled = calledSet.has(val);
+          html += '<div class="cell '+(marked?'marked':'')+' '+(wasCalled?'called':'')+'" data-r="'+r+'" data-c="'+c+'">'+val+'</div>';
+        }
+      }
+    }
+    html += '</div>';
+    return html;
+  }
+
+  let activeModalCardId = null;
+
+  function openModal(id){
+    activeModalCardId = id;
+    const card = cards.find(c=>c.id===id);
+    document.getElementById('modalTitle').textContent = 'ካርቴላ #'+id;
+    const win = checkBingo(card);
+    document.getElementById('modalBody').innerHTML = renderCardHTML(card, win, true);
+    document.getElementById('modalOverlay').classList.add('show');
+    attachModalCellHandlers();
+  }
+
+  function attachModalCellHandlers(){
+    const body = document.getElementById('modalBody');
+    body.querySelectorAll('.cell:not(.free)').forEach(cell=>{
+      cell.addEventListener('click', ()=>{
+        const r = +cell.dataset.r, c = +cell.dataset.c;
+        const card = cards.find(cc=>cc.id===activeModalCardId);
+        card.marks[r][c] = !card.marks[r][c];
+        const win = checkBingo(card);
+        document.getElementById('modalBody').innerHTML = renderCardHTML(card, win, true);
+        attachModalCellHandlers();
+        if(win) showToast('ካርቴላ #'+card.id+' ቢንጎ አሸነፈ! 🎉');
+      });
+    });
+  }
+
+  document.getElementById('modalClose').addEventListener('click', ()=>{
+    document.getElementById('modalOverlay').classList.remove('show');
+    renderCardsGrid(document.getElementById('cardSearch').value); // refresh win badges
+  });
+  document.getElementById('modalOverlay').addEventListener('click', (e)=>{
+    if(e.target.id==='modalOverlay'){
+      document.getElementById('modalOverlay').classList.remove('show');
+      renderCardsGrid(document.getElementById('cardSearch').value);
+    }
+  });
+
+  // ---------- Navigation ----------
+  document.querySelectorAll('.navbtn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.navbtn').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('view-'+btn.dataset.view).classList.add('active');
+      if(btn.dataset.view==='cards'){ renderCardsGrid(document.getElementById('cardSearch').value); }
+    });
+  });
+
+  // ---------- Controls ----------
+  // No manual start button: on load (and after every reset), the 30s prep
+  // countdown begins automatically, then the game auto-calls a number every second.
+
+  document.getElementById('cardSearch').addEventListener('input', (e)=>{
+    renderCardsGrid(e.target.value);
+  });
+
+  // ---------- Init ----------
+  generateAllCards();
+  resetGame();
+  startWaitCountdown();
+})();
+</script>
+
+</body>
+</html>
